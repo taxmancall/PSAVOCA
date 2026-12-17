@@ -116,7 +116,13 @@
   .wkor{display:block;font-family:'Jua',sans-serif;font-size:14px;color:#7b96ab;margin-top:2px}
   .wplay{flex:0 0 auto;width:40px;height:40px;border:none;border-radius:14px;background:linear-gradient(135deg,#ffe27a,#ffc23f);font-size:19px;cursor:pointer;box-shadow:0 4px 0 #e0a02a}
   .wplay:active{transform:translateY(3px);box-shadow:0 1px 0 #e0a02a}
-  .wcheck{flex:0 0 auto;width:24px;height:34px;padding:0;border:none;background:transparent;font-size:20px;line-height:1;cursor:pointer}
+  .wchecks{display:flex;gap:6px;margin-top:6px}
+  .wck{flex:0 0 auto;width:34px;height:30px;padding:0;border:3px solid #d9e6f2;border-radius:10px;background:#fff;color:#b3c4d3;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:16px;line-height:1;cursor:pointer;box-shadow:0 2px 0 #cdd9e6}
+  .wck:active{transform:translateY(2px);box-shadow:none}
+  .wck.v.on{background:#7bd88f;border-color:#2fb36a;color:#fff;box-shadow:0 2px 0 #23924f}
+  .wck.o.on{background:#4aa8f0;border-color:#1f6fae;color:#fff;box-shadow:0 2px 0 #1a5e94}
+  .wck.x.on{background:#ff7a59;border-color:#e0573a;color:#fff;box-shadow:0 2px 0 #c2472d}
+  .appver{text-align:center;font-size:11px;color:#b3c4d3;margin-top:4px}
   .wdel{flex:0 0 auto;width:28px;height:28px;border:none;border-radius:12px;background:#f2f6fa;color:#9bb0c2;font-size:15px;cursor:pointer}
   .wsent{margin-top:9px;padding-top:9px;border-top:2px dashed #edf3f8;font-size:14px;line-height:1.5;color:#5b7892;font-weight:600}
   .wsent u{color:var(--coral);text-decoration-style:dotted}
@@ -153,6 +159,7 @@
       <button class="mode m4" onclick="startGame('pic')"><span class="ico">🖼️</span><span>그림 보고 단어 찾기<small>그림만 보고 알맞은 단어를 골라요</small></span></button>
       <button class="mode m5" onclick="startGame('spell')" style="background:linear-gradient(135deg,#7bd88f,#2fb36a)"><span class="ico">🔤</span><span>스펠링 맞히기<small>"How do you spell ...?" 를 듣고 철자를 써요</small></span></button>
       <p class="foot" id="foot"></p>
+      <p class="appver">v1.1</p>
       <p onclick="resetGeminiKey()" style="text-align:center;font-size:12px;color:#aaa;cursor:pointer;margin-top:6px;text-decoration:underline">🔑 API 키 변경</p>
     </div>
   </div>
@@ -207,7 +214,7 @@
       <div class="speedrow">
         <span>읽는 속도</span>
         <button class="chip" onclick="setRate(0.55,this)">🐢 느리게</button>
-        <button class="chip on" onclick="setRate(0.85,this)">🐇 보통</button>
+        <button class="chip on" onclick="setRate(1.0,this)">🐇 보통</button>
         <button class="chip" id="koChip" onclick="toggleKo(this)">🇰🇷 뜻도 함께</button>
       </div>
       <div class="wlist" id="wordList"></div>
@@ -349,25 +356,25 @@ function speak(text,rate,onend,lang){
   if(!('speechSynthesis' in window)){ if(onend) onend(); return; }
   speechSynthesis.cancel();
   const u=new SpeechSynthesisUtterance(String(text||''));
-  if(lang==='ko'){ u.lang='ko-KR'; u.rate=(rate||0.85)+0.05; if(koVoice) u.voice=koVoice; }
-  else { u.lang='en-US'; u.rate=rate||0.85; if(enVoice) u.voice=enVoice; }
+  if(lang==='ko'){ u.lang='ko-KR'; u.rate=(rate||1.0)+0.05; if(koVoice) u.voice=koVoice; }
+  else { u.lang='en-US'; u.rate=rate||1.0; if(enVoice) u.voice=enVoice; }
   u.pitch=1.05;
   if(onend){ u.onend=onend; u.onerror=onend; }
   speechSynthesis.speak(u);
 }
-function speakWord(){ speak(queue[idx].w, 0.8); }
-function speakSentence(){ speak(queue[idx].sent.replace('___', queue[idx].w), 0.85); }
+function speakWord(){ speak(queue[idx].w, 1.0); }
+function speakSentence(){ speak(queue[idx].sent.replace('___', queue[idx].w), 1.0); }
 function speakQuestion(){
   const q=queue[idx];
-  if(currentMode==='def') speak(q.def,0.85);
-  else if(currentMode==='blank') speak(q.sent.replace('___',', ... ,'),0.85); // 빈칸은 살짝 멈춤
-  else if(currentMode==='spell') speak('How do you spell, '+q.w+'?',0.85);
-  else if(currentMode==='mean') speak(q.w,0.8);
-  else speak(q.w,0.8); // pic: 정답 전엔 버튼 숨김
+  if(currentMode==='def') speak(q.def,1.0);
+  else if(currentMode==='blank') speak(q.sent.replace('___',', ... ,'),1.0); // 빈칸은 살짝 멈춤
+  else if(currentMode==='spell') speak('How do you spell, '+q.w+'?',1.0);
+  else if(currentMode==='mean') speak(q.w,1.0);
+  else speak(q.w,1.0); // pic: 정답 전엔 버튼 숨김
 }
 
 /* ---------- 📖 단어 인식 화면 + 단어 듣기 ---------- */
-let listRate=0.85, withKo=false, playAllOn=false, playPos=0;
+let listRate=1.0, withKo=false, playAllOn=false, playPos=0;
 
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 
@@ -384,9 +391,8 @@ function renderWordList(){
     return '<div class="wcard" id="wc'+i+'">'
       + '<div class="wtop">'
       +   '<span class="wnum">'+(i+1)+'</span>'
-      +   '<button class="wcheck" id="ck'+i+'" onclick="toggleCheck('+i+')" aria-label="맞음 틀림 표시">'+(CK_MARK[wordChecks[x.w]||'']||'⬜')+'</button>'
       +   '<span class="wem">'+esc(x.em||'⭐')+'</span>'
-      +   '<span class="wmain"><b class="weng">'+esc(x.w)+'</b><span class="wkor">'+esc(x.ko)+'</span></span>'
+      +   '<span class="wmain"><b class="weng">'+esc(x.w)+'</b><span class="wkor">'+esc(x.ko)+'</span>'+checkBoxes(i)+'</span>'
       +   '<button class="wplay" onclick="playOne('+i+')" aria-label="단어 듣기">🔊</button>'
       +   '<button class="wdel" onclick="delWord('+i+')" aria-label="단어 빼기">✕</button>'
       + '</div>'
@@ -427,20 +433,28 @@ function playOne(i){
     else highlight(-1);
   });
 }
-/* ---------- ⭕❌ 맞는 것 / 틀린 것 체크 (이 기기 브라우저에 저장) ---------- */
-const CK_MARK={'':'⬜','o':'⭕','x':'❌'};
+/* ---------- V·O·X 체크 세 칸 (칸마다 따로 눌러 켜고 끔, 이 기기 브라우저에 저장) ---------- */
+const CK_KEYS=['v','o','x'];
 let wordChecks={};
 try{ wordChecks=JSON.parse(localStorage.getItem('psavoca_checks')||'{}')||{}; }catch(e){ wordChecks={}; }
-function updateCheckCount(){
-  const v=Object.values(wordChecks);
-  document.getElementById('wTitle').textContent='단어 '+WORDS.length+'개 · ⭕'+v.filter(x=>x==='o').length+' ❌'+v.filter(x=>x==='x').length;
+function ckHas(w,k){ return String(wordChecks[w]||'').indexOf(k)>=0; }
+function checkBoxes(i){
+  const w=WORDS[i].w;
+  return '<span class="wchecks">'+CK_KEYS.map(k=>
+    '<button class="wck '+k+(ckHas(w,k)?' on':'')+'" id="ck'+k+i+'" onclick="toggleCheck('+i+',\''+k+'\')" aria-label="'+k.toUpperCase()+' 표시">'+k.toUpperCase()+'</button>'
+  ).join('')+'</span>';
 }
-function toggleCheck(i){
-  const w=WORDS[i].w; const cur=wordChecks[w]||'';
-  const nxt=cur===''?'o':cur==='o'?'x':'';
+function updateCheckCount(){
+  const cnt=k=>WORDS.filter(x=>ckHas(x.w,k)).length;
+  document.getElementById('wTitle').textContent='단어 '+WORDS.length+'개 · V'+cnt('v')+' O'+cnt('o')+' X'+cnt('x');
+}
+function toggleCheck(i,k){
+  const w=WORDS[i].w;
+  const on=!ckHas(w,k);
+  const nxt=CK_KEYS.filter(c=> c===k ? on : ckHas(w,c)).join('');
   if(nxt) wordChecks[w]=nxt; else delete wordChecks[w];
   try{ localStorage.setItem('psavoca_checks', JSON.stringify(wordChecks)); }catch(e){}
-  const b=document.getElementById('ck'+i); if(b) b.textContent=CK_MARK[nxt];
+  const b=document.getElementById('ck'+k+i); if(b) b.classList.toggle('on',on);
   updateCheckCount();
 }
 
@@ -627,7 +641,7 @@ function checkSpell(){
     fb.textContent='괜찮아요! 정답은 "'+ans.w+'" 예요 💪';
     fb.className='feedback bad'; beep('bad');
   }
-  setTimeout(()=>speak(ans.w,0.8),350);
+  setTimeout(()=>speak(ans.w,1.0),350);
   document.getElementById('replay').style.display='flex';
   if(ans.sent){
     const en = ans.sent.includes('___') ? esc(ans.sent).replace('___','<u>'+esc(ans.w)+'</u>') : esc(ans.sent);
@@ -660,7 +674,7 @@ function choose(btn, correct, kind){
   }
   all.forEach(b=>{ if(!b.classList.contains('right')&&!b.classList.contains('wrong'))b.classList.add('dim'); b.onclick=null; });
   // 정답 단어 발음 자동 재생 + 듣기 버튼 노출
-  setTimeout(()=>speak(ans.w,0.8), 350);
+  setTimeout(()=>speak(ans.w,1.0), 350);
   document.getElementById('replay').style.display='flex';
   /* 정답을 고른 뒤에만 예문과 한글 해석을 보여줘요 (미리 보이면 힌트가 되니까요) */
   if(ans.sent){
@@ -691,7 +705,7 @@ function showResult(){
   if(wrongWords.length){
     wb.classList.remove('hidden');
     wl.innerHTML=wrongWords.map((x,i)=>
-      '<div class="wrow" onclick="speak(WORDS_BY[\''+x.w.replace(/'/g,"\\'")+'\'],0.8)"><span class="wnum">'+(WORDS.findIndex(y=>y.w===x.w)+1)+'</span><span class="wem">'+x.em+'</span>'+x.w+'<span class="wko">'+x.ko+'</span><span class="wsp">🔊</span></div>'
+      '<div class="wrow" onclick="speak(WORDS_BY[\''+x.w.replace(/'/g,"\\'")+'\'],1.0)"><span class="wnum">'+(WORDS.findIndex(y=>y.w===x.w)+1)+'</span><span class="wem">'+x.em+'</span>'+x.w+'<span class="wko">'+x.ko+'</span><span class="wsp">🔊</span></div>'
     ).join('');
   }else wb.classList.add('hidden');
   if(pct>=.7){ for(let i=0;i<3;i++) setTimeout(confetti,i*250); }
